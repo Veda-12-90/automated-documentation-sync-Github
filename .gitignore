@@ -28,5 +28,3 @@ secrets/
 *.pem
 *.key
 
-# Local demo output
-docs/demo-updates/

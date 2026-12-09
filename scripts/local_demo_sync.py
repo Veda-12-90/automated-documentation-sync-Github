@@ -150,6 +150,15 @@ def main() -> int:
 
         print(json.dumps(result, indent=2))
         proposal_id = result.get("proposal_id")
+        if result.get("status") == "duplicate":
+            proposals = request_json(args.api_url, "GET", "/proposals")
+            matching = [
+                proposal
+                for proposal in proposals.get("proposals", [])
+                if proposal.get("base_commit_sha") == after
+            ]
+            if matching:
+                proposal_id = matching[-1]["proposal_id"]
         if not proposal_id:
             return 0
 

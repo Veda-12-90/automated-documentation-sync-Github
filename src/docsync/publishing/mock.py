@@ -3,6 +3,7 @@
 from docsync.github.mock import MockGitHubClient
 
 from .publisher import DocumentationPublisher
+from .publisher import InMemoryPublishingIdempotencyStore
 
 
 class MockCurrentCommitProvider:
@@ -20,8 +21,13 @@ class MockCurrentCommitProvider:
 
 
 class MockDocumentationPublisher(DocumentationPublisher):
-    def __init__(self, current_commit_sha: str) -> None:
+    def __init__(
+        self,
+        current_commit_sha: str,
+        idempotency_store: InMemoryPublishingIdempotencyStore | None = None,
+    ) -> None:
         super().__init__(
             writer=MockGitHubClient(),
             current_commit_provider=MockCurrentCommitProvider(current_commit_sha),
+            idempotency_store=idempotency_store,
         )

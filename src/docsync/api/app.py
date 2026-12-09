@@ -93,6 +93,10 @@ def create_app(
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @application.get("/version")
+    def version() -> dict[str, str]:
+        return {"version": application.version}
+
     @application.get("/ready")
     def ready() -> dict[str, str]:
         if application.state.settings is None:

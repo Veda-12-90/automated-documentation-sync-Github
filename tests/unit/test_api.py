@@ -21,6 +21,15 @@ def test_health_returns_success():
     assert response.json() == {"status": "ok"}
 
 
+def test_version_returns_application_version():
+    client = TestClient(create_app(settings=ApplicationSettings()))
+
+    response = client.get("/version")
+
+    assert response.status_code == 200
+    assert response.json() == {"version": "0.1.0"}
+
+
 def test_ready_returns_success_without_sensitive_configuration():
     client = TestClient(
         create_app(

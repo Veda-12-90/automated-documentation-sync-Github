@@ -13,6 +13,25 @@ class PublishingError(RuntimeError):
     pass
 
 
+class PublishingIdempotencyStore(Protocol):
+    def is_published(self, proposal_id: str) -> bool:
+        ...
+
+    def mark_published(self, proposal_id: str) -> None:
+        ...
+
+
+class InMemoryPublishingIdempotencyStore:
+    def __init__(self) -> None:
+        self._published_proposal_ids: set[str] = set()
+
+    def is_published(self, proposal_id: str) -> bool:
+        return proposal_id in self._published_proposal_ids
+
+    def mark_published(self, proposal_id: str) -> None:
+        self._published_proposal_ids.add(proposal_id)
+
+
 class CurrentCommitProvider(Protocol):
     def get_current_commit_sha(
         self,
@@ -40,14 +59,15 @@ class DocumentationPublisher:
         self,
         writer: GitHubPostApprovalWriter,
         current_commit_provider: CurrentCommitProvider,
+        idempotency_store: PublishingIdempotencyStore | None = None,
     ) -> None:
         self.writer = writer
         self.current_commit_provider = current_commit_provider
-        self._published_proposal_ids: set[str] = set()
+        self.idempotency_store = idempotency_store or InMemoryPublishingIdempotencyStore()
 
     def publish(self, request: PublishingRequest) -> PublishingResult:
         proposal = request.proposal
-        if proposal.proposal_id in self._published_proposal_ids:
+        if self.idempotency_store.is_published(proposal.proposal_id):
             return PublishingResult(
                 status=PublishingStatus.BLOCKED,
                 message="Proposal has already been published.",
@@ -95,7 +115,7 @@ class DocumentationPublisher:
         except Exception as exc:
             raise PublishingError("Mock or GitHub publication failed.") from exc
 
-        self._published_proposal_ids.add(proposal.proposal_id)
+        self.idempotency_store.mark_published(proposal.proposal_id)
         return PublishingResult(
             status=PublishingStatus.PUBLISHED,
             branch_name=branch.branch_name,

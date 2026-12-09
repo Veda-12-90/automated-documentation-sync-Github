@@ -2,6 +2,7 @@ import pytest
 
 from docsync.proposals import ProposalLifecycleStatus, ProposalRecord, ValidationSnapshot
 from docsync.publishing import (
+    InMemoryPublishingIdempotencyStore,
     MockDocumentationPublisher,
     PublishingStatus,
 )
@@ -73,6 +74,19 @@ def test_duplicate_publish_is_blocked():
     assert first.status == PublishingStatus.PUBLISHED
     assert duplicate.status == PublishingStatus.BLOCKED
     assert "already been published" in duplicate.message
+
+
+def test_duplicate_publish_is_blocked_across_publisher_instances():
+    state = InMemoryPublishingIdempotencyStore()
+    first_publisher = MockDocumentationPublisher("abc123", idempotency_store=state)
+    second_publisher = MockDocumentationPublisher("abc123", idempotency_store=state)
+    request = publish_request(proposal())
+
+    first = first_publisher.publish(request)
+    duplicate = second_publisher.publish(request)
+
+    assert first.status == PublishingStatus.PUBLISHED
+    assert duplicate.status == PublishingStatus.BLOCKED
 
 
 def test_failed_validation_cannot_publish():

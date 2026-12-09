@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 import os
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -32,6 +32,7 @@ class ApplicationSettings(BaseSettings):
 
     environment: str = Field(default="development", min_length=1)
     log_level: str = Field(default="INFO", pattern=r"^(DEBUG|INFO|WARNING|ERROR|CRITICAL)$")
+    github_webhook_secret: SecretStr | None = Field(default=None)
 
 
 def load_settings(

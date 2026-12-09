@@ -6,6 +6,7 @@ services:
     environment:
       DOCSYNC_ENVIRONMENT: local
       DOCSYNC_LOG_LEVEL: INFO
+      DOCSYNC_GITHUB_WEBHOOK_SECRET: ${DOCSYNC_GITHUB_WEBHOOK_SECRET:-test-local-webhook-secret}
     ports:
       - "${DOCSYNC_API_PORT:-8000}:8000"
     depends_on:

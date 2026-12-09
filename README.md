@@ -56,3 +56,24 @@ curl http://localhost:8000/audit
 
 Approve, reject, or mock-publish a returned proposal with `/approve`, `/reject`, or
 `/publish`. This local flow uses in-memory state and mock GitHub publishing only.
+
+### Automatic local commit demo
+
+The repository includes a post-commit hook that sends each local commit to the mock
+webhook API. Start the API explicitly for the first commit; the hook will start it if
+needed and keep the local proposal available:
+
+```powershell
+$env:DOCSYNC_GITHUB_WEBHOOK_SECRET="test-local-webhook-secret"
+.venv\Scripts\python.exe -m uvicorn docsync.api.app:app --host 127.0.0.1 --port 8002
+```
+
+Create a source change and commit it. The hook prints the proposal ID. Approve and
+publish that proposal, and create a local documentation demo file:
+
+```powershell
+.venv\Scripts\python.exe scripts/local_demo_sync.py --commit <commit-sha> --approve --publish
+```
+
+Generated demo documentation appears under `docs/demo-updates/`. This is local sample
+automation; GitHub push events and an external AI provider are not contacted.
